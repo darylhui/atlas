@@ -4,6 +4,7 @@ import { EXERCISES } from './seed/exercises';
 import { FOODS } from './seed/foods';
 import { STARTER_TEMPLATES } from './seed/templates';
 import { EXAMPLE_LESSONS } from './seed/lessons';
+import { TEST_DEFS } from './seed/tests';
 import { lastPerformance } from './analytics/strength';
 import type { AppData, Habit, ID, Package, Settings, WorkoutExercise, WorkoutSession, WorkoutSet } from './types';
 import { dayKey, today, uid } from './util';
@@ -27,7 +28,7 @@ function localeDefaults(): Pick<Settings, 'currency' | 'units'> {
 
 export const DEFAULT_SETTINGS: Settings = {
   trainerName: '',
-  businessName: 'Atlas Coaching',
+  businessName: 'Setbook Coaching',
   units: 'metric',
   currency: 'USD',
   defaultRestSec: 90,
@@ -56,6 +57,10 @@ export function emptyData(): AppData {
     notes: [],
     studios: [],
     machines: [],
+    plans: [],
+    events: [],
+    testDefs: [...TEST_DEFS],
+    testResults: [],
     lessons: [...EXAMPLE_LESSONS],
     groupClasses: [],
     settings: { ...DEFAULT_SETTINGS, ...(typeof navigator !== 'undefined' ? localeDefaults() : {}) },
@@ -74,6 +79,8 @@ export function normalize(raw: Partial<AppData>): AppData {
   const data = { ...base, ...raw, settings: { ...base.settings, ...raw.settings } } as AppData;
   const exIds = new Set(data.exercises.map((e) => e.id));
   for (const e of EXERCISES) if (!exIds.has(e.id)) data.exercises.push(e);
+  const testIds = new Set(data.testDefs.map((x) => x.id));
+  for (const x of TEST_DEFS) if (!testIds.has(x.id)) data.testDefs.push(x);
   const foodIds = new Set(data.foods.map((f) => f.id));
   for (const f of FOODS) if (!foodIds.has(f.id)) data.foods.push(f);
   // Habits used to store an emoji; map those onto named icons.
@@ -103,7 +110,7 @@ interface State {
   patch: <K extends EntityKey>(key: K, id: ID, partial: Partial<Item<K>>) => void;
   updateSettings: (p: Partial<Settings>) => void;
   deleteClient: (id: ID) => void;
-  startSession: (clientId: ID, opts?: { templateId?: ID; repeatSessionId?: ID; name?: string }) => ID;
+  startSession: (clientId: ID, opts?: { templateId?: ID; repeatSessionId?: ID; name?: string; planId?: ID }) => ID;
   updateSession: (id: ID, fn: (s: WorkoutSession) => WorkoutSession) => void;
   finishSession: (id: ID, opts: { sessionRpe?: number; notes?: string; deduct: boolean }) => void;
   toggleHabit: (habitId: ID, date: string) => void;
@@ -168,6 +175,9 @@ export const useStore = create<State>((set, get) => ({
           appointments: not(data.appointments),
           packages: not(data.packages),
           notes: not(data.notes),
+          plans: not(data.plans),
+          events: not(data.events),
+          testResults: not(data.testResults),
           groupClasses: data.groupClasses.map((g) => ({
             ...g,
             attendees: g.attendees.map((a) => (a.clientId === id ? { ...a, clientId: undefined } : a)),
@@ -226,6 +236,7 @@ export const useStore = create<State>((set, get) => ({
       startedAt: new Date().toISOString(),
       name,
       templateId: template?.id,
+      planId: opts.planId,
       exercises,
       status: 'in_progress',
     };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Trash2, TriangleAlert } from 'lucide-react';
 import { actions, useData, useSettings } from '../lib/store';
 import type { ActivityLevel, Client, Sex } from '../lib/types';
@@ -25,18 +25,23 @@ export default function ClientForm() {
   const existing = useData((d) => d.clients.find((c) => c.id === id));
   const units = useSettings().units;
   const clientCount = useData((d) => d.clients.length);
+  const trainerName = useSettings().trainerName;
+  const otherSelf = useData((d) => d.clients.find((x) => x.isSelf && x.id !== id));
+  const [params] = useSearchParams();
+  const asSelf = !existing && params.get('self') === '1' && !otherSelf;
 
   const [c, setC] = useState<Client>(
     () =>
       existing ?? {
         id: uid(),
-        name: '',
+        name: asSelf ? trainerName.replace(/^coach\s+/i, '') : '',
+        isSelf: asSelf || undefined,
+        tags: asSelf ? ['Me'] : [],
         sex: 'female',
         color: COLORS[clientCount % COLORS.length],
         status: 'active',
         startDate: today(),
         activityLevel: 'moderate',
-        tags: [],
         createdAt: new Date().toISOString(),
         parq: { answers: PARQ_QUESTIONS.map(() => false) },
       },
@@ -62,7 +67,7 @@ export default function ClientForm() {
   const parqYes = c.parq?.answers.some(Boolean);
 
   return (
-    <Page title={existing ? 'Edit client' : 'New client'} back compact actions={<Button variant="primary" size="sm" onClick={save}>Save</Button>}>
+    <Page title={existing ? 'Edit client' : 'New client'} back compact measure actions={<Button variant="primary" size="sm" onClick={save}>Save</Button>}>
       <Section title="Profile">
         <div className="stack">
           <Field label="Full name">
@@ -105,6 +110,15 @@ export default function ClientForm() {
               options={(Object.keys(ACTIVITY) as ActivityLevel[]).map((k) => ({ value: k, label: `${ACTIVITY[k].label} — ${ACTIVITY[k].hint}` }))}
             />
           </Field>
+          {!otherSelf && (
+            <div className="row-between">
+              <div>
+                <div className="bold">This is me</div>
+                <div className="small faint">Plan and track your own training as an athlete</div>
+              </div>
+              <Toggle on={!!c.isSelf} onChange={(v) => set('isSelf', v || undefined)} label="This is me" />
+            </div>
+          )}
           <Field label="Colour">
             <div className="row wrap" style={{ gap: 8 }}>
               {COLORS.map((col) => (

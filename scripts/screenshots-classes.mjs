@@ -15,7 +15,7 @@ async function run(name, opts, fn) {
   p.on('console', (m) => m.type() === 'error' && errors.push(`[${name}] console ${m.text()}`));
   const shot = async (n, full = false) => { await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/${name}-${n}.png`, fullPage: full }); };
   await p.goto('http://localhost:4173/');
-  await p.getByText('Explore with demo clients').click();
+  await p.getByText('Open demo studio').click();
   await p.waitForTimeout(2800);
   await fn(p, shot);
   await ctx.close();

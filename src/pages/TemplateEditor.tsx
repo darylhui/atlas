@@ -44,7 +44,7 @@ export default function TemplateEditor() {
   const estMin = Math.round(t.exercises.reduce((a, e) => a + e.sets * (45 + e.restSec), 0) / 60);
 
   return (
-    <Page title={existing ? 'Edit template' : 'New template'} back="/library" compact actions={<Button variant="primary" size="sm" onClick={() => save()} disabled={!dirty}>Save</Button>}>
+    <Page title={existing ? 'Edit template' : 'New template'} back="/library" compact measure actions={<Button variant="primary" size="sm" onClick={() => save()} disabled={!dirty}>Save</Button>}>
       <div className="stack">
         <Field label="Name">
           <TextInput value={t.name} onChange={(e) => setT({ ...t, name: e.target.value })} placeholder="e.g. Lower Body Power" />

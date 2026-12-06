@@ -87,6 +87,8 @@ export interface Client {
   tags: string[];
   parq?: ParQ;
   nutrition?: NutritionTargets;
+  /** The trainer's own athlete profile, for planning and tracking their own training. */
+  isSelf?: boolean;
   createdAt: string;
 }
 
@@ -122,6 +124,8 @@ export interface WorkoutSession {
   name: string;
   templateId?: ID;
   exercises: WorkoutExercise[];
+  /** The plan this session was started from. */
+  planId?: ID;
   /** Session RPE (Borg CR-10) reported at the end of the session. */
   sessionRpe?: number;
   durationMin?: number;
@@ -375,6 +379,87 @@ export interface Machine {
   photoAt?: string;
 }
 
+// ---------- Performance planning ----------
+
+export type EventPriority = 'A' | 'B' | 'C';
+export type EventKind = 'competition' | 'test' | 'camp' | 'other';
+
+/** A date the training builds towards: A = peak for it, B = train through with a short taper, C = no change. */
+export interface KeyEvent {
+  id: ID;
+  clientId: ID;
+  name: string;
+  date: DayKey;
+  priority: EventPriority;
+  kind: EventKind;
+  notes?: string;
+  /** Filled in afterwards, e.g. "2nd place" or "Total 410 kg". */
+  result?: string;
+}
+
+/**
+ * Block periodization (Issurin): accumulation, transmutation, realization.
+ * Traditional linear periodization: general prep, specific prep, competition.
+ * Deload and transition blocks fit either.
+ */
+export type BlockKind = 'accumulation' | 'transmutation' | 'realization' | 'general' | 'specific' | 'competition' | 'deload' | 'transition';
+
+export interface PlanBlock {
+  id: ID;
+  kind: BlockKind;
+  name: string;
+  weeks: number;
+  focus?: string;
+  /** Monday to Sunday: the template for each day, or null for no session. */
+  days: (ID | null)[];
+  /** Planned volume relative to a normal week, in percent (100 = normal). */
+  volume: number;
+  /** Target session RPE (Borg CR-10). */
+  rpe: number;
+  /** Add about 5% volume each week of the block. */
+  build: boolean;
+  /** Make the block's last week a deload (60% volume, RPE −2). */
+  deloadLast: boolean;
+  notes?: string;
+}
+
+export interface TrainingPlan {
+  id: ID;
+  clientId: ID;
+  name: string;
+  goal?: string;
+  /** Monday of the first week. */
+  start: DayKey;
+  /** The event the plan peaks for, if any. */
+  eventId?: ID;
+  blocks: PlanBlock[];
+  status: 'active' | 'archived';
+  createdAt: string;
+}
+
+export type TestUnit = 'cm' | 'm' | 's' | 'kg' | 'reps' | 'level' | 'bpm' | 'ml/kg/min' | 'W' | '%';
+
+export interface TestDef {
+  id: ID;
+  name: string;
+  unit: TestUnit;
+  /** Whether a bigger number is a better result. */
+  better: 'higher' | 'lower';
+  category: 'power' | 'speed' | 'endurance' | 'strength' | 'mobility' | 'other';
+  how?: string;
+  custom?: boolean;
+}
+
+export interface TestResult {
+  id: ID;
+  clientId: ID;
+  testId: ID;
+  date: DayKey;
+  /** In the test's unit; kilograms for kg tests regardless of display units. */
+  value: number;
+  notes?: string;
+}
+
 export interface Attendee {
   id: ID;
   name: string;
@@ -431,6 +516,10 @@ export interface AppData {
   notes: Note[];
   studios: Studio[];
   machines: Machine[];
+  plans: TrainingPlan[];
+  events: KeyEvent[];
+  testDefs: TestDef[];
+  testResults: TestResult[];
   lessons: ClassLesson[];
   groupClasses: GroupClass[];
   settings: Settings;

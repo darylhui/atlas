@@ -55,13 +55,14 @@ export default function Clients() {
           ]}
         />
       </div>
-      <div className="card flush">
+      <div className="card flush list-cols">
         {rows.map(({ c, score, left, idle }) => (
           <button key={c.id} className="list-item" onClick={() => nav(`/clients/${c.id}`)}>
             <Avatar name={c.name} color={c.color} size={44} />
             <div className="grow">
               <div className="bold truncate" style={{ fontSize: fs(16) }}>
                 {c.name}
+                {c.isSelf && <span className="pill accent" style={{ marginLeft: 6 }}>You</span>}
               </div>
               <div className="small faint truncate">
                 {[idle == null ? 'No sessions yet' : idle === 0 ? 'Trained today' : idle === 1 ? 'Yesterday' : `${idle}d ago`, left != null ? `${left} left` : null]

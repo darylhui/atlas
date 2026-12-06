@@ -27,7 +27,7 @@ async function session(opts, fn) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(BASE);
-  await page.getByText('Explore with demo clients').click();
+  await page.getByText('Open demo studio').click();
   await page.getByText('Today’s schedule').waitFor();
   await page.waitForTimeout(3000); // let the demo-loaded snackbar clear
   const shots = [];

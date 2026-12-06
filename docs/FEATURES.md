@@ -1,4 +1,4 @@
-# Atlas feature guide
+# Setbook feature guide
 
 Everything below is built and works offline on iPhone and iPad. The **Roadmap** section at the end lists high-value ideas that need a backend or third-party services.
 
@@ -124,7 +124,7 @@ Built for coaches who also teach group classes at studios such as BFT, where cla
 
 ## Roadmap: ideas that need a backend or integrations
 
-These would move Atlas from a trainer's toolkit to a two-sided platform. They're listed roughly by impact.
+These would move Setbook from a trainer's toolkit to a two-sided platform. They're listed roughly by impact.
 
 1. **Accounts & cloud sync** (e.g. Supabase or Firebase). Sync between your iPhone and iPad, automatic backups, and multi-trainer studios.
 2. **Client app login.** Clients log in on their own phones to do check-ins, food logs and habits at home. Every engagement feature above already exists in Client view and would carry over.

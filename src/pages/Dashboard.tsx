@@ -1,24 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Activity, CalendarDays, CircleAlert, Plus, Search, Settings as Cog, Timer, Trophy, Wallet } from 'lucide-react';
+import { Activity, CalendarDays, CircleAlert, Plus, Search, Settings as Cog, Trophy } from 'lucide-react';
 import { useStore } from '../lib/store';
 import type { Appointment } from '../lib/types';
 import { allAlerts, type Alert } from '../lib/analytics/insights';
 import { latestCheckIn, readinessFor, readinessZone } from '../lib/analytics/recovery';
 import { prTimeline } from '../lib/analytics/strength';
-import { addDays, dayKey, firstName, fmtDay, fmtTime, fmtNum, fmtWeight, today, weekStart } from '../lib/util';
+import { addDays, dayKey, firstName, fmtDay, fmtTime, fmtNum, fmtWeight, today } from '../lib/util';
 import { openSearch } from '../components/Layout';
 import { StartWorkoutSheet } from '../components/sheets';
 import { APPT_TYPE, AppointmentActions, AppointmentRow } from '../components/appointments';
 import { ClassRow } from '../components/classes';
 import { TodayWidgets } from '../components/today';
-import { Avatar, Button, Card, Empty, IconButton, Page, Section, ZonePill } from '../components/ui';
+import { EventRow, EventSheet, PlannedTodayRows, usePlannedToday } from '../components/plan';
+import { upcomingEvents } from '../lib/analytics/periodization';
+import type { KeyEvent } from '../lib/types';
+import { Avatar, Button, Empty, IconButton, Page, Section, ZonePill } from '../components/ui';
 import { Sparkline } from '../components/charts';
-
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-}
 
 /** Where an alert's one-tap action goes. */
 const ALERT_ACTION: Record<Alert['kind'], { label: string; path: string }> = {
@@ -74,6 +72,9 @@ export default function Dashboard() {
   }, [data.appointments, data.groupClasses, now]);
   const toMark = todays.filter((x) => (x.kind === 'appt' ? x.a : x.g).status === 'scheduled' && endOf(x.kind === 'appt' ? x.a : x.g) <= now).length;
   const alerts = useMemo(() => allAlerts(data), [data]);
+  const planned = usePlannedToday();
+  const soon = upcomingEvents(data.events, t).filter((e) => e.date <= addDays(t, 28));
+  const [event, setEvent] = useState<KeyEvent>();
   const active = data.clients.filter((c) => c.status === 'active');
   const clientById = new Map(data.clients.map((c) => [c.id, c]));
 
@@ -106,23 +107,22 @@ export default function Dashboard() {
 
   return (
     <Page
-      center
-      title={`${greeting()}${data.settings.trainerName ? `, ${firstName(data.settings.trainerName.replace(/^coach\s+/i, ''))}` : ''}`}
+      title="Today"
       eyebrow={fmtDay(t, { weekday: true })}
       actions={
-        <>
-        <IconButton label="Search" onClick={openSearch}>
-          <Search size={20} />
-        </IconButton>
         <IconButton label="Settings" onClick={() => nav('/settings')}>
           <Cog size={20} />
         </IconButton>
-        </>
       }
     >
-      <button className="ask" onClick={openSearch}>
+      <button className="desk-search" onClick={openSearch}>
+        <Search size={17} aria-hidden />
         Find a client, lesson or exercise
       </button>
+
+      {data.clients.length === 0 && (
+        <div><Button variant="primary" onClick={() => nav('/clients/new')}>Add your first client</Button></div>
+      )}
 
       {(next || toMark > 0) && (
         <section className="hero" aria-label="Up next">
@@ -171,24 +171,28 @@ export default function Dashboard() {
         </section>
       )}
 
-      <div className="toolbar">
-        <button className="chip" onClick={() => nav('/schedule')}>
-          <CalendarDays size={16} aria-hidden /> {fmtDay(weekStart(t))} – {fmtDay(addDays(weekStart(t), 6))}
-        </button>
-        <button className="chip" onClick={() => nav('/schedule?new=1')}>
-          <Plus size={16} aria-hidden /> Book session
-        </button>
-        <button className="chip" onClick={() => nav('/classes')}>
-          <Timer size={16} aria-hidden /> Classes
-        </button>
-        <button className="chip" onClick={() => nav('/business')}>
-          <Wallet size={16} aria-hidden /> Business
-        </button>
-      </div>
-
-      <TodayWidgets data={data} />
-
       <div className="cols">
+        <Section
+          title="Today’s schedule"
+          action={
+            <div className="row">
+              <button className="section-link" aria-label="Book a session" onClick={() => nav('/schedule?new=1')}><Plus size={15} aria-hidden /> Book</button>
+              <button className="section-link" aria-label="Open the schedule" onClick={() => nav('/schedule')}>Schedule</button>
+            </div>
+          }
+        >
+          <div className="card flush">
+            {todays.map((x) =>
+              x.kind === 'appt' ? <AppointmentRow key={x.a.id} a={x.a} past={endOf(x.a) <= now} onClick={() => setAppt(x.a)} /> : <ClassRow key={x.g.id} g={x.g} past={endOf(x.g) <= now} onClick={() => nav(`/classes/session/${x.g.id}`)} />,
+            )}
+            {!todays.length && (
+              <Empty icon={<CalendarDays />} title="Nothing booked today">
+                Tap + to book a session or start a workout.
+              </Empty>
+            )}
+          </div>
+        </Section>
+
         <Section title="Needs attention" action={alerts.length > 5 ? <button className="section-link" onClick={() => setShowAllAlerts((v) => !v)}>{showAllAlerts ? 'Less' : `All ${alerts.length}`}</button> : undefined}>
           <div className="card flush">
             {(showAllAlerts ? alerts : alerts.slice(0, 5)).map((a) => {
@@ -215,25 +219,16 @@ export default function Dashboard() {
           </div>
         </Section>
 
-        <Section
-          title="Today’s schedule"
-          action={
-            <button className="section-link" onClick={() => nav('/schedule')}>
-              Schedule
-            </button>
-          }
-        >
-          <div className="card flush">
-            {todays.map((x) =>
-              x.kind === 'appt' ? <AppointmentRow key={x.a.id} a={x.a} past={endOf(x.a) <= now} onClick={() => setAppt(x.a)} /> : <ClassRow key={x.g.id} g={x.g} past={endOf(x.g) <= now} onClick={() => nav(`/classes/session/${x.g.id}`)} />,
-            )}
-            {!todays.length && (
-              <Empty icon={<CalendarDays />} title="Nothing booked today">
-                Tap + to book a session or start a workout.
-              </Empty>
-            )}
-          </div>
-        </Section>
+        {(planned.length > 0 || soon.length > 0) && (
+          <Section title={planned.length ? 'Planned today' : 'Coming up'} action={<button className="section-link" onClick={() => nav('/plans')}>Plans</button>}>
+            <div className="card flush">
+              <PlannedTodayRows />
+              {soon.map((e) => (
+                <EventRow key={e.id} e={e} showClient onClick={() => setEvent(e)} />
+              ))}
+            </div>
+          </Section>
+        )}
 
         <Section title="Readiness board">
           <div className="card flush">
@@ -287,14 +282,10 @@ export default function Dashboard() {
         </Section>
       </div>
 
-      {data.clients.length === 0 && (
-        <Card>
-          <div className="bold">Add your first client</div>
-          <p className="small muted mt-1">Tap the + button, or load the demo studio from Settings to explore every feature.</p>
-        </Card>
-      )}
+      <TodayWidgets data={data} />
 
       {start && <StartWorkoutSheet open clientId={start} onClose={() => setStart(undefined)} />}
+      {event && <EventSheet event={event} onClose={() => setEvent(undefined)} />}
       <AppointmentActions appt={appt} onClose={() => setAppt(undefined)} />
     </Page>
   );

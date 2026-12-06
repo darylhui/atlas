@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Banknote, Calculator, CalendarDays, ClipboardList, Dumbbell, House, MapPin, Search, Settings, Timer, Users, type LucideIcon } from 'lucide-react';
+import { Banknote, Calculator, CalendarDays, ClipboardList, Dumbbell, CalendarRange, House, MapPin, Search, Settings, Timer, Users, type LucideIcon } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { Avatar, Empty, SearchInput, Sheet } from './ui';
 
@@ -20,6 +20,8 @@ const PAGES: { title: string; to: string; icon: LucideIcon; words: string }[] = 
   { title: 'New client', to: '/clients/new', icon: Users, words: 'add' },
   { title: 'Classes', to: '/classes', icon: Timer, words: 'group studio timetable' },
   { title: 'Library', to: '/library', icon: ClipboardList, words: 'templates exercises lessons' },
+  { title: 'Plans & events', to: '/plans', icon: CalendarRange, words: 'periodization block training plan events competition' },
+  { title: 'New training plan', to: '/plans?new=1', icon: CalendarRange, words: 'periodization create' },
   { title: 'Locations', to: '/locations', icon: MapPin, words: 'gyms machines equipment studios' },
   { title: 'Business', to: '/business', icon: Banknote, words: 'income revenue packages' },
   { title: 'Coach tools', to: '/tools', icon: Calculator, words: '1rm plates interval timer rpe' },

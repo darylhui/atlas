@@ -13,10 +13,14 @@ import NutritionTab from './NutritionTab';
 import BodyTab from './BodyTab';
 import GoalsTab from './GoalsTab';
 import ProfileTab from './ProfileTab';
+import PlanTab from './PlanTab';
+import TestsTab from './TestsTab';
 
 const TABS = [
   { key: 'overview', label: 'Overview' },
+  { key: 'plan', label: 'Plan' },
   { key: 'training', label: 'Training' },
+  { key: 'tests', label: 'Tests' },
   { key: 'recovery', label: 'Recovery' },
   { key: 'nutrition', label: 'Nutrition' },
   { key: 'body', label: 'Body' },
@@ -77,7 +81,7 @@ export default function ClientDetail() {
         <Avatar name={client.name} color={client.color} size={56} />
         <div className="grow">
           <div className="muted small">
-            {[a != null ? `${a} yrs` : null, client.sex === 'female' ? 'Female' : 'Male', client.status !== 'active' ? client.status : null].filter(Boolean).join(' · ')}
+            {[a != null ? `${a} yrs` : null, client.sex === 'female' ? 'Female' : 'Male', client.isSelf ? 'You' : null, client.status !== 'active' ? client.status : null].filter(Boolean).join(' · ')}
           </div>
           <div className="row wrap mt-1" style={{ gap: 6 }}>
             {client.tags.map((t) => (
@@ -112,7 +116,9 @@ export default function ClientDetail() {
 
       <div style={{ marginTop: -10 }}>
         {tab === 'overview' && <OverviewTab client={client} onTab={setTab} onStart={() => setStart(true)} />}
+        {tab === 'plan' && <PlanTab client={client} />}
         {tab === 'training' && <TrainingTab client={client} />}
+        {tab === 'tests' && <TestsTab client={client} />}
         {tab === 'recovery' && <RecoveryTab client={client} />}
         {tab === 'nutrition' && <NutritionTab client={client} autoAdd={params.get('add') === '1'} />}
         {tab === 'body' && <BodyTab client={client} />}

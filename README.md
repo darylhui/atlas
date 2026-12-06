@@ -1,8 +1,8 @@
-# Atlas — personal training app
+# Setbook — personal training app
 
-Atlas is a dark-themed, mobile-first web app for personal trainers. It tracks client training, recovery and nutrition, and it includes engagement tools that keep clients coming back. It is built for iPhone and iPad. Install it to the Home Screen and it runs full screen, works offline, and keeps all data on the device.
+Setbook is a mobile-first web app for personal trainers. It tracks client training, recovery and nutrition, and it includes engagement tools that keep clients coming back. It is built for iPhone and iPad. Install it to the Home Screen and it runs full screen, works offline, and keeps all data on the device.
 
-**Live demo:** [darylhui.github.io/atlas](https://darylhui.github.io/atlas/) (choose *Explore with demo clients*).
+**Live demo:** [darylhui.github.io/atlas](https://darylhui.github.io/atlas/) (choose *Open demo studio*).
 
 ![Screens](docs/screens.png)
 
@@ -23,7 +23,7 @@ Atlas is a dark-themed, mobile-first web app for personal trainers. It tracks cl
 | **Locations** | Gyms and studios with their machines: a 121-machine picture catalogue, your own photos, quantity, out-of-order status, set-up notes and linked exercises. |
 | **Tools** | 1RM calculator with % table, plate calculator, Tabata/EMOM interval timer, and an RPE ↔ RIR chart. |
 | **Data** | Local-first (IndexedDB). JSON backup and restore with photos, a demo studio, and kg/lb units. |
-| **Display** | Cinematic dark (smoky glass, orange and amber) or soft stone light theme, with optional Liquid Glass bars and sheets. Dark, light or match-system appearance, five text sizes, bold text and reduce transparency, saved per device and applied before the first paint. |
+| **Display** | Graphite, brushed steel and newsprint finishes with editorial serif headings and optional Liquid Glass bars and sheets. System appearance matching, five text sizes, bold text and reduce transparency, saved per device and applied before the first paint. |
 
 ![Group classes](docs/classes.png)
 
@@ -39,13 +39,13 @@ npm run build      # production PWA in dist/
 npm run preview    # serve dist/ locally
 ```
 
-On first launch, choose **Explore with demo clients** to load five sample clients with months of history, or **Start fresh**.
+On first launch, choose **Open demo studio** to load five sample clients with months of history, or **Create a studio**.
 
 ### Use it on iPhone / iPad
 
 1. Host the `dist/` folder over HTTPS (see *Deploying* below).
 2. Open the URL in **Safari**, tap **Share → Add to Home Screen**.
-3. Launch Atlas from the icon. It opens full screen and works offline.
+3. Launch Setbook from the icon. It opens full screen and works offline.
 
 Data is stored only in that device's browser storage, so **export a backup from Settings regularly**. Restore that backup on another device to move your data.
 
@@ -81,4 +81,4 @@ src/
 
 These are coaching aids, not medical advice. The PAR-Q screen flags clients who need medical clearance.
 
-Atlas is an independent tool and isn't affiliated with Body Fit Training (BFT) or any studio brand. The program names in the class builder are only labels, and the bundled example lessons are generic samples rather than any studio's official programming.
+Setbook is an independent tool and isn't affiliated with Body Fit Training (BFT) or any studio brand. The program names in the class builder are only labels, and the bundled example lessons are generic samples rather than any studio's official programming.

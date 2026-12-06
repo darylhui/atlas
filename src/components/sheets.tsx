@@ -1,12 +1,13 @@
+import { activePlan, plannedOn } from '../lib/analytics/periodization';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Activity, CalendarPlus, Check, ClipboardList, Dumbbell, Plus, Repeat, Salad, Timer, UserPlus, Users } from 'lucide-react';
+import { Activity, CalendarRange, CalendarPlus, Check, ClipboardList, Dumbbell, Plus, Repeat, Salad, Timer, UserPlus, Users } from 'lucide-react';
 import { LessonPicker } from './classes';
 import { actions, useData } from '../lib/store';
 import type { Client, Exercise, ExerciseCategory, ID, MuscleGroup } from '../lib/types';
 import { CATEGORY_LABEL, EQUIPMENT_LABEL, MUSCLE_LABEL } from '../lib/seed/exercises';
 import { completed } from '../lib/analytics/strength';
-import { relativeDay } from '../lib/util';
+import { relativeDay, today } from '../lib/util';
 import { Avatar, Button, Chips, Empty, ListItem, SearchInput, Sheet } from './ui';
 
 export function ClientPicker({ open, onClose, onPick, title = 'Choose client' }: { open: boolean; onClose: () => void; onPick: (c: Client) => void; title?: string }) {
@@ -38,6 +39,13 @@ export function StartWorkoutSheet({ clientId, open, onClose }: { clientId?: ID; 
   const cid = clientId ?? picked;
   const client = clients.find((c) => c.id === cid);
   const recent = useMemo(() => (cid ? completed(sessions, cid).slice(-3).reverse() : []), [sessions, cid]);
+  const plans = useData((d) => d.plans);
+  const planned = useMemo(() => {
+    const plan = cid ? activePlan(plans, cid) : undefined;
+    const day = plan && plannedOn(plan, today());
+    const tpl = day?.templateId ? templates.find((x) => x.id === day.templateId) : undefined;
+    return plan && day ? { plan, day, tpl } : undefined;
+  }, [plans, cid, templates]);
 
   const go = (opts: Parameters<ReturnType<typeof actions>['startSession']>[1]) => {
     if (!cid) return;
@@ -66,9 +74,19 @@ export function StartWorkoutSheet({ clientId, open, onClose }: { clientId?: ID; 
       title={client ? `Workout · ${client.name}` : 'Start workout'}
     >
       <div className="stack">
-        <Button variant="primary" block onClick={() => go({})}>
+        {planned?.tpl && (
+          <Button variant="primary" block onClick={() => go({ templateId: planned.tpl!.id, planId: planned.plan.id })}>
+            <CalendarRange size={18} aria-hidden /> Planned: {planned.tpl.name}
+          </Button>
+        )}
+        <Button variant={planned?.tpl ? 'secondary' : 'primary'} block onClick={() => go({})}>
           <Plus size={18} /> Empty workout
         </Button>
+        {planned?.tpl && (
+          <p className="xs faint" style={{ marginTop: -4 }}>
+            {planned.day.week.block.name}, week {planned.day.week.weekInBlock} · target RPE {planned.day.week.rpe}
+          </p>
+        )}
         {recent.length > 0 && (
           <>
             <div className="label mt-1">Repeat a recent session</div>
@@ -116,6 +134,7 @@ export function QuickActions({ open, onClose }: { open: boolean; onClose: () => 
     { icon: Timer, label: 'Teach a class', sub: 'Run a lesson programme on the class timer', on: () => setMode('teach') },
     { icon: Users, label: 'Schedule a group class', sub: 'Studio timetable & attendance', on: () => { close(); nav('/classes?new=1'); } },
     { icon: CalendarPlus, label: 'Book a PT session', sub: 'Add to your schedule', on: () => { close(); nav('/schedule?new=1'); } },
+    { icon: CalendarRange, label: 'New training plan', sub: 'Blocks of training towards an event', on: () => { close(); nav('/plans?new=1'); } },
     { icon: UserPlus, label: 'New client', sub: 'Profile, goals & health screen', on: () => { close(); nav('/clients/new'); } },
   ];
   return (

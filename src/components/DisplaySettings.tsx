@@ -1,12 +1,25 @@
-import { Moon, MonitorSmartphone, Sun } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { DEFAULTS, TEXT_SIZES, useDisplay, type ThemePref } from '../lib/display';
 import { Card, Section, Toggle } from './ui';
 
-const THEMES: { value: ThemePref; label: string; icon: typeof Sun; bg: string; bar: string; accent: string }[] = [
-  { value: 'dark', label: 'Dark', icon: Moon, bg: '#0a0a09', bar: '#33332e', accent: '#ff7a3d' },
-  { value: 'light', label: 'Light', icon: Sun, bg: '#dfdfdb', bar: '#bdbdb7', accent: '#b8400f' },
-  { value: 'system', label: 'System', icon: MonitorSmartphone, bg: 'linear-gradient(135deg, #0a0a09 50%, #dfdfdb 50%)', bar: '#a5a299', accent: '#ff7a3d' },
-];
+export function FinishPicker() {
+  const theme = useDisplay((s) => s.theme);
+  const set = useDisplay((s) => s.set);
+  return (
+    <label className="finish-picker">
+      <span>Finish</span>
+      <span className="finish-control">
+        <select value={theme} onChange={(e) => set({ theme: e.target.value as ThemePref })}>
+          <option value="dark">Graphite</option>
+          <option value="steel">Brushed steel</option>
+          <option value="light">Newsprint</option>
+          <option value="system">Match system</option>
+        </select>
+        <ChevronDown size={14} aria-hidden />
+      </span>
+    </label>
+  );
+}
 
 export function DisplaySettings() {
   const d = useDisplay();
@@ -27,23 +40,7 @@ export function DisplaySettings() {
     >
       <div className="stack">
         <Card>
-          <div className="card-title">Appearance</div>
-          <div className="theme-pick mt-2" role="radiogroup" aria-label="Appearance">
-            {THEMES.map((t) => (
-              <button key={t.value} role="radio" aria-checked={d.theme === t.value} className={d.theme === t.value ? 'on' : ''} onClick={() => d.set({ theme: t.value })}>
-                <span className="theme-swatch" style={{ background: t.bg }} aria-hidden>
-                  <span />
-                  <span className="stack" style={{ gap: 3 }}>
-                    <i style={{ background: t.accent, width: '60%' }} />
-                    <i style={{ background: t.bar }} />
-                  </span>
-                </span>
-                <span className="row" style={{ gap: 4 }}>
-                  <t.icon size={14} aria-hidden /> {t.label}
-                </span>
-              </button>
-            ))}
-          </div>
+          <FinishPicker />
         </Card>
 
         <Card>
@@ -72,7 +69,7 @@ export function DisplaySettings() {
           </div>
           <div className="text-size-preview mt-2">
             <div className="card-title">Back Squat · 3 × 8</div>
-            <div className="small muted">Last time 100 kg × 8 — try 102.5 kg today. Text across Atlas follows this size.</div>
+            <div className="small muted">Last time 100 kg × 8.</div>
           </div>
         </Card>
 

@@ -104,7 +104,7 @@ export default function CheckInForm() {
   };
 
   return (
-    <Page title={`${firstName(client.name)}’s check-in`} subtitle={existing ? 'Editing an existing check-in' : 'About 30 seconds — answer for this morning'} back compact>
+    <Page title={`${firstName(client.name)}’s check-in`} subtitle={existing ? 'Editing an existing check-in' : 'About 30 seconds — answer for this morning'} back compact measure>
       <Field label="Date">
         <input className="input" type="date" value={c.date} max={today()} onChange={(e) => set({ date: e.target.value })} />
       </Field>

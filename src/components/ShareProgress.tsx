@@ -64,7 +64,7 @@ function gather(client: Client, data: AppData, days: number, units: Units): Card
     weightDelta,
     topLift: topLift && topLift.pct > 0 ? topLift : undefined,
     badges,
-    business: data.settings.businessName || 'Atlas',
+    business: data.settings.businessName || 'Setbook',
   };
 }
 
@@ -88,30 +88,13 @@ function drawCard(s: CardStats, accent: string): HTMLCanvasElement {
   const ctx = c.getContext('2d')!;
   const font = (w: number, size: number) => `${w} ${size}px "Manrope Variable", Manrope, "Inter Variable", Inter, system-ui, sans-serif`;
 
-  const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#262621');
-  g.addColorStop(1, '#0a0a09');
-  ctx.fillStyle = g;
+  ctx.fillStyle = '#202222';
   ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W * 0.85, 120, 10, W * 0.85, 120, 520);
-  glow.addColorStop(0, 'rgba(255,122,61,0.18)');
-  glow.addColorStop(1, 'rgba(255,122,61,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
-
   const P = 84;
-  // Atlas mark (32-unit grid scaled to 72px): circle on a square.
-  const u = 72 / 32;
-  ctx.fillStyle = '#ffc245';
-  ctx.fillRect(P + 9 * u, P + 15 * u, 14 * u, 14 * u);
-  ctx.fillStyle = accent;
-  ctx.beginPath();
-  ctx.arc(P + 16 * u, P + 9 * u, 6 * u, 0, Math.PI * 2);
-  ctx.fill();
 
   ctx.fillStyle = '#cfccc4';
   ctx.font = font(600, 30);
-  ctx.fillText(s.business.toUpperCase(), P + 96, P + 48);
+  ctx.fillText(s.business.toUpperCase(), P, P + 48);
 
   ctx.fillStyle = '#f7f5f0';
   ctx.font = font(700, 96);
@@ -133,8 +116,8 @@ function drawCard(s: CardStats, accent: string): HTMLCanvasElement {
   tiles.forEach(([v, l], i) => {
     const x = P + (i % 2) * (tw + 30);
     const y = 560 + Math.floor(i / 2) * (th + 30);
-    ctx.fillStyle = '#262621';
-    roundRect(ctx, x, y, tw, th, 34);
+    ctx.fillStyle = '#2c3030';
+    roundRect(ctx, x, y, tw, th, 6);
     ctx.fill();
     ctx.fillStyle = '#f7f5f0';
     ctx.font = font(500, 78);
@@ -146,8 +129,8 @@ function drawCard(s: CardStats, accent: string): HTMLCanvasElement {
 
   let y = 560 + 2 * (th + 30) + 40;
   if (s.topLift) {
-    ctx.fillStyle = '#2e1c12';
-    roundRect(ctx, P, y, W - P * 2, 150, 34);
+    ctx.fillStyle = '#30383a';
+    roundRect(ctx, P, y, W - P * 2, 150, 6);
     ctx.fill();
     ctx.fillStyle = accent;
     ctx.font = font(700, 30);
@@ -171,16 +154,13 @@ function drawCard(s: CardStats, accent: string): HTMLCanvasElement {
   for (const b of s.badges) {
     const bw = ctx.measureText(b).width + 48;
     if (bx + bw > W - P) break;
-    ctx.fillStyle = '#4a2a18';
+    ctx.fillStyle = '#394344';
     roundRect(ctx, bx, by, bw, 56, 16);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.fillText(b, bx + 24, by + 38);
     bx += bw + 16;
   }
-  ctx.fillStyle = '#a5a299';
-  ctx.font = font(500, 28);
-  ctx.fillText('Keep showing up.', P, H - 44);
   return c;
 }
 
@@ -193,13 +173,13 @@ export function ShareProgressSheet({ open, client, onClose }: { open: boolean; c
 
   useEffect(() => {
     if (!stats) return;
-    const canvas = drawCard(stats, '#ff9a68');
+    const canvas = drawCard(stats, '#ced8d9');
     setUrl(canvas.toDataURL('image/png'));
   }, [stats]);
 
   const share = async () => {
     if (!stats) return;
-    const canvas = drawCard(stats, '#ff9a68');
+    const canvas = drawCard(stats, '#ced8d9');
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
     if (!blob) return;
     const res = await shareImage(blob, `${stats.name.toLowerCase()}-progress.png`, `${stats.name}’s progress`);
