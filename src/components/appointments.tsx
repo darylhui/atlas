@@ -121,7 +121,7 @@ function downloadIcs(a: Appointment, clientName: string, business: string) {
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Atlas//PT//EN',
+    'PRODID:-//Setbook//PT//EN',
     'BEGIN:VEVENT',
     `UID:${a.id}@atlas`,
     `DTSTAMP:${fmt(new Date())}`,

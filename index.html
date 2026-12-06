@@ -3,20 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0a0a09" />
+    <meta name="theme-color" content="#202222" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="description" content="Atlas — training, recovery and nutrition tracking for personal trainers and their clients." />
+    <meta name="description" content="Setbook — training, recovery and nutrition tracking for personal trainers and their clients." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Atlas" />
+    <meta name="apple-mobile-web-app-title" content="Setbook" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <title>Atlas Coach</title>
+    <title>Setbook</title>
     <style>
-      html, body { background: #0a0a09; color: #f7f5f0; }
-      html[data-theme='light'], html[data-theme='light'] body { background: #dfdfdb; color: #171714; }
+      html, body { background: #202222; color: #f7f5f0; }
+      html[data-theme='light'], html[data-theme='light'] body { background: #ece9df; color: #171714; }
+      html[data-finish='steel'], html[data-finish='steel'] body { background: #c6cbce; }
     </style>
     <script>
       // Apply saved display settings before first paint (mirrors src/lib/display.ts).
@@ -26,12 +27,14 @@
         var t = p.theme || 'dark';
         if (t === 'system') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         var r = document.documentElement;
-        r.setAttribute('data-theme', t);
+        r.setAttribute('data-finish', t);
+        r.setAttribute('data-theme', t === 'steel' ? 'light' : t);
         if (p.textScale) r.style.setProperty('--ts', String(p.textScale));
+        if (p.textScale >= 1.2) r.setAttribute('data-large-text', '');
         if (p.boldText) r.style.setProperty('--wb', '150');
         if (p.reduceTransparency) r.setAttribute('data-solid', '');
         if (p.glass !== true) r.setAttribute('data-glass', 'off');
-        if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#dfdfdb');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'steel' ? '#c6cbce' : t === 'light' ? '#ece9df' : '#202222');
       })();
     </script>
   </head>

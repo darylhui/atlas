@@ -16,6 +16,7 @@ export function Page({
   actions,
   compact,
   center,
+  measure,
   children,
 }: {
   title: ReactNode;
@@ -27,6 +28,8 @@ export function Page({
   compact?: boolean;
   /** Centre the large title on wide screens. */
   center?: boolean;
+  /** Keep the body to a readable column on wide screens (forms, settings, menus). */
+  measure?: boolean;
   children: ReactNode;
 }) {
   const nav = useNavigate();
@@ -76,7 +79,7 @@ export function Page({
           </>
         )}
       </header>
-      <div className="stack-lg mt-1">{children}</div>
+      <div className={`stack-lg mt-1${measure ? ' measure' : ''}`}>{children}</div>
     </>
   );
 }
@@ -312,7 +315,7 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
   return (
     <div className="segmented" role="tablist">
       {options.map((o) => (
-        <button key={o.value} role="tab" aria-selected={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)}>
+        <button type="button" key={o.value} role="tab" aria-selected={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}

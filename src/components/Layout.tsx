@@ -1,26 +1,22 @@
+import setbookMark from '../assets/setbook-mark.svg';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Banknote, Calculator, CalendarDays, ClipboardList, Dumbbell, House, MapPin, Menu, Plus, Search, Timer, Users } from 'lucide-react';
+import { Banknote, Calculator, CalendarDays, CalendarRange, ClipboardList, Dumbbell, House, MapPin, Menu, Plus, Search, Timer, Users } from 'lucide-react';
 import { useData, useStore } from '../lib/store';
 import { allAlerts } from '../lib/analytics/insights';
 import { firstName, initials } from '../lib/util';
 import { CommandPalette } from './CommandPalette';
 import { QuickActions } from './sheets';
 
-/** Atlas mark: a circle (the world) held up by a square. */
 export function Logo({ size = 28 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <rect x="9" y="15" width="14" height="14" fill="var(--md-secondary)" />
-      <circle cx="16" cy="9" r="6" fill="var(--md-primary)" />
-    </svg>
-  );
+  return <img width={size} height={size} className="brand-mark" src={setbookMark} alt="" />;
 }
 
 const NAV = {
   today: { to: '/', label: 'Today', icon: House, end: true },
   schedule: { to: '/schedule', label: 'Schedule', icon: CalendarDays },
   clients: { to: '/clients', label: 'Clients', icon: Users },
+  plans: { to: '/plans', label: 'Plans', icon: CalendarRange },
   classes: { to: '/classes', label: 'Classes', icon: Timer },
   library: { to: '/library', label: 'Library', icon: ClipboardList },
   locations: { to: '/locations', label: 'Locations', icon: MapPin },
@@ -31,8 +27,8 @@ const NAV = {
 type NavEntry = { to: string; label: string; icon: typeof House; end?: boolean };
 
 const GROUPS: { label: string; items: NavEntry[] }[] = [
-  { label: 'Start here', items: [NAV.today, NAV.schedule] },
-  { label: 'Coaching', items: [NAV.clients, NAV.classes, NAV.library, NAV.locations] },
+  { label: 'Schedule & tasks', items: [NAV.today, NAV.schedule] },
+  { label: 'Coaching', items: [NAV.clients, NAV.plans, NAV.classes, NAV.library, NAV.locations] },
   { label: 'Manage', items: [NAV.business, NAV.tools, NAV.more] },
 ];
 
@@ -96,17 +92,10 @@ export function Layout() {
       >
         Skip to content
       </a>
-      <div className="backdrop" aria-hidden>
-        <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMin slice">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <path key={i} d={`M${-80 - i * 70} 820 C ${180 - i * 60} 420, ${420 - i * 20} ${60 - i * 30}, ${760 + i * 30} ${150 - i * 46} S ${1230 + i * 40} 420, ${1330 + i * 60} 820`} />
-          ))}
-        </svg>
-      </div>
       <nav className="rail" aria-label="Main">
         <div className="rail-brand">
           <Logo size={34} />
-          <span className="rail-word">Atlas</span>
+          <span className="rail-word">Setbook</span>
         </div>
         <button className="tab-fab" onClick={() => setQuick(true)} aria-label="Quick add">
           <Plus size={22} strokeWidth={2.4} aria-hidden />
@@ -125,7 +114,7 @@ export function Layout() {
         <div className="rail-spacer" />
         <button className="rail-profile" aria-label="Settings & backup" title="Settings & backup" onClick={() => nav('/settings')}>
           <div className="avatar" style={{ width: 36, height: 36, '--c': 'var(--accent)' } as React.CSSProperties} aria-hidden>
-            {initials(settings.trainerName || 'Atlas')}
+            {initials(settings.trainerName || 'Setbook')}
           </div>
         </button>
       </nav>

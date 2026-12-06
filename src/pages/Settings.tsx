@@ -36,7 +36,7 @@ export default function SettingsPage() {
         if (v) photos[photoKey(m.id)] = v;
       }
     }
-    downloadJson({ app: 'atlas', version: data.version, exportedAt: new Date().toISOString(), data, photos }, `atlas-backup-${today()}.json`);
+    downloadJson({ app: 'atlas', version: data.version, exportedAt: new Date().toISOString(), data, photos }, `setbook-backup-${today()}.json`);
     toast('Backup downloaded');
   };
 
@@ -56,14 +56,14 @@ export default function SettingsPage() {
       actions().replaceAll({ ...json.data, settings: { ...json.data.settings, onboarded: true } });
       toast('Backup restored');
     } catch {
-      toast('That file isn’t an Atlas backup');
+      toast('That file isn’t a Setbook backup');
     } finally {
       if (fileRef.current) fileRef.current.value = '';
     }
   };
 
   return (
-    <Page title="Settings" back compact>
+    <Page title="Settings" back compact measure>
       <DisplaySettings />
 
       <Section title="Your business">
@@ -141,7 +141,7 @@ export default function SettingsPage() {
           {__SINGLE_FILE__ && (
             <div className="banner">
               <Eye size={20} />
-              <span className="small">This is a preview link. Backup files and installing to the Home Screen work in the full hosted version of Atlas.</span>
+              <span className="small">This is a preview link. Backup files and installing to the Home Screen work in the full hosted version of Setbook.</span>
             </div>
           )}
           <div className={`banner${persistent ? ' info' : ''}`}>
@@ -149,7 +149,7 @@ export default function SettingsPage() {
             <span className="small">
               {persistent
                 ? 'All data is stored privately on this device. Export a backup regularly — and before switching devices.'
-                : 'This browser view can’t save data permanently. Open Atlas in Safari or add it to your Home Screen.'}
+                : 'This browser view can’t save data permanently. Open Setbook in Safari or add it to your Home Screen.'}
             </span>
           </div>
           <div className="card flush">
@@ -189,7 +189,7 @@ export default function SettingsPage() {
           </div>
         </div>
       </Section>
-      <p className="xs faint center">Atlas v1.0 · local-first · no account needed</p>
+      <p className="xs faint center">Setbook v1.0</p>
     </Page>
   );
 }

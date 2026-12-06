@@ -29,9 +29,9 @@ const go = (page, hash) => page.evaluate((h) => (window.location.hash = h), hash
 
 await session('phone', devices['iPhone 13'], async (page, shot) => {
   await page.goto(BASE);
-  await page.getByText('Explore with demo clients').waitFor();
+  await page.getByText('Open demo studio').waitFor();
   await shot('00-welcome');
-  await page.getByText('Explore with demo clients').click();
+  await page.getByText('Open demo studio').click();
   await page.getByText('Today’s schedule').waitFor();
   await shot('01-dashboard');
   await shot('01-dashboard-full', true);
@@ -111,7 +111,7 @@ for (const [name, viewport] of [
 ]) {
   await session(name, { viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: devices['iPad (gen 7)'].userAgent }, async (page, shot) => {
     await page.goto(BASE);
-    await page.getByText('Explore with demo clients').click();
+    await page.getByText('Open demo studio').click();
     await page.getByText('Today’s schedule').waitFor();
     await shot('01-dashboard', true);
     await go(page, '#/clients');

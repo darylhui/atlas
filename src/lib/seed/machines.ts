@@ -3,7 +3,7 @@ import type { MachineCategory } from '../types';
 /**
  * Machine catalogue: names, brands and links read from the public product pages
  * of F1 Recreation (f1-recreation.com.sg) on 24 Nov 2026. Images stay on the
- * store's CDN; Atlas only saves one on the device when the machine is added.
+ * store's CDN; Setbook only saves one on the device when the machine is added.
  */
 export interface CatalogMachine {
   id: string;

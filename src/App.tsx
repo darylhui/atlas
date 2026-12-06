@@ -18,6 +18,8 @@ import TemplateEditor from './pages/TemplateEditor';
 import More from './pages/More';
 import Locations from './pages/Locations';
 import LocationDetail from './pages/LocationDetail';
+import Plans from './pages/Plans';
+import PlanDetail from './pages/PlanDetail';
 import Tools from './pages/Tools';
 import Business from './pages/Business';
 import SettingsPage from './pages/Settings';
@@ -92,6 +94,8 @@ export default function App() {
             <Route path="classes/lesson/:id/edit" element={<LessonEditor />} />
             <Route path="classes/session/:id" element={<ClassSession />} />
             <Route path="more" element={<More />} />
+            <Route path="plans" element={<Plans />} />
+            <Route path="plans/:id" element={<PlanDetail />} />
             <Route path="locations" element={<Locations />} />
             <Route path="locations/:id" element={<LocationDetail />} />
             <Route path="tools" element={<Tools />} />

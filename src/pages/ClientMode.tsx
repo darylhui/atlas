@@ -14,6 +14,8 @@ import { celebrate } from '../components/Confetti';
 import { LineChart } from '../components/charts';
 import { Avatar, Button, Card, Empty, IconButton, Progress, Ring, Section, Sheet, Stat, toast, ZonePill } from '../components/ui';
 import { CheckInFields } from './CheckInForm';
+import { PlanNow, PlanTimeline } from '../components/plan';
+import { activePlan } from '../lib/analytics/periodization';
 import { FoodSheet } from './client/NutritionTab';
 import { fs } from '../lib/display';
 
@@ -32,6 +34,7 @@ export default function ClientMode() {
   const units = data.settings.units;
   const exMap = useMemo(() => new Map(data.exercises.map((e) => [e.id, e])), [data.exercises]);
   const pin = data.settings.clientModePin;
+  const plan = activePlan(data.plans, id, t);
 
   useEffect(() => {
     if (pin) useClientLock.setState({ path: `/client-mode/${id}` });
@@ -141,6 +144,17 @@ export default function ClientMode() {
             <Stat label="Badges" value={`${earned.length}/${stats.badges.length}`} />
           </div>
         </div>
+
+        {plan && (
+          <Section title="Your plan">
+            <div className="stack">
+              <PlanNow plan={plan} readOnly />
+              <div className="card">
+                <PlanTimeline plan={plan} events={data.events.filter((e) => e.clientId === client.id)} compact />
+              </div>
+            </div>
+          </Section>
+        )}
 
         {next && (
           <Card>

@@ -1,6 +1,7 @@
 // Deterministic demo data so the app can be explored immediately. Everything is
 // generated relative to today so charts always look current.
 
+import { generateBlocks, weeksUntil, type Model } from '../analytics/periodization';
 import { suggestTargets } from '../analytics/nutrition';
 import { e1rm } from '../analytics/strength';
 import { emptyData } from '../store';
@@ -14,6 +15,7 @@ import type {
   FoodEntry,
   Goal,
   Habit,
+  KeyEvent,
   MealSlot,
   Measurement,
   MuscleGroup,
@@ -228,7 +230,7 @@ export function buildDemoData(): AppData {
   const exById = new Map(data.exercises.map((e) => [e.id, e]));
   const tplById = new Map(data.templates.map((t) => [t.id, t]));
 
-  data.settings = { ...data.settings, trainerName: 'Coach Alex', businessName: 'Atlas Coaching', onboarded: true };
+  data.settings = { ...data.settings, trainerName: 'Coach Alex', businessName: 'Setbook Coaching', onboarded: true };
 
   PROFILES.forEach((p, pi) => {
     const clientId = uid();
@@ -573,6 +575,7 @@ export function buildDemoData(): AppData {
   });
 
   addGroupClasses(data, rand);
+  addPlans(data);
   return data;
 }
 
@@ -644,4 +647,47 @@ function addGroupClasses(data: AppData, rand: () => number) {
 
 function pick<T>(rand: () => number, xs: T[]): T {
   return xs[Math.floor(rand() * xs.length)];
+}
+
+/** Plans, key events and test results for three of the demo athletes. */
+function addPlans(data: AppData) {
+  const t0 = today();
+  const mon = weekStart(t0);
+  const byName = (n: string) => data.clients.find((c) => c.name === n)!;
+  const day = (n: number) => addDays(t0, n);
+  const ev = (clientId: string, name: string, date: string, priority: KeyEvent['priority'], kind: KeyEvent['kind'], extra: Partial<KeyEvent> = {}): KeyEvent => {
+    const e: KeyEvent = { id: uid(), clientId, name, date, priority, kind, ...extra };
+    data.events.push(e);
+    return e;
+  };
+  const plan = (clientId: string, name: string, goal: string, startWeeksAgo: number, event: KeyEvent, model: Model, days: (string | null)[]) => {
+    const start = addDays(mon, -startWeeksAgo * 7);
+    data.plans.push({ id: uid(), clientId, name, goal, start, eventId: event.id, blocks: generateBlocks(model, weeksUntil(start, event.date), days), status: 'active', createdAt: parseDay(start).toISOString() });
+  };
+  const tests = (clientId: string, testId: string, values: number[], everyWeeks = 3) =>
+    values.forEach((value, i) => data.testResults.push({ id: uid(), clientId, testId, date: addDays(mon, -(values.length - 1 - i) * everyWeeks * 7 - 3), value }));
+
+  const mei = byName('Mei Lin Wong');
+  const trials = ev(mei.id, 'State netball trials', day(44), 'A', 'competition', { notes: 'Two days. Fitness testing on day 1, game play on day 2.' });
+  ev(mei.id, 'Club fitness testing', day(17), 'B', 'test');
+  ev(mei.id, 'Club league match', day(5), 'C', 'competition');
+  ev(mei.id, 'Pre-season round robin', day(-12), 'C', 'competition', { result: 'Won 3 of 4' });
+  plan(mei.id, 'State trials prep', 'Jump +4 cm, 10 m under 1.90 s, Yo-Yo over 1,600 m', 6, trials, 'block', [null, 'tpl-fb-a', null, 'tpl-conditioning', null, 'tpl-fb-b', null]);
+  tests(mei.id, 'cmj', [37.5, 38.6, 40.1]);
+  tests(mei.id, 'sprint-10', [1.98, 1.95, 1.93]);
+  tests(mei.id, 'yoyo-ir1', [1240, 1360, 1480]);
+  tests(mei.id, 'pro-agility', [5.21, 5.12]);
+
+  const marcus = byName('Marcus Lee');
+  const meet = ev(marcus.id, 'Novice powerlifting meet', day(58), 'A', 'competition', { notes: 'Weigh-in 2 h before. Openers about 90% of best.' });
+  ev(marcus.id, 'Mock meet (heavy singles)', day(23), 'B', 'test');
+  plan(marcus.id, 'First meet prep', 'Total 400 kg: squat 150, bench 95, deadlift 155', 8, meet, 'linear', ['tpl-lower', 'tpl-upper', null, 'tpl-lower', 'tpl-upper', null, null]);
+  tests(marcus.id, '1rm-squat', [137.5, 142.5, 145], 4);
+  tests(marcus.id, '1rm-bench', [85, 87.5, 87.5], 4);
+  tests(marcus.id, '1rm-deadlift', [140, 147.5], 4);
+
+  const sarah = byName('Sarah Tan');
+  const wedding = ev(sarah.id, 'Wedding', day(101), 'A', 'other', { notes: 'Feel strong and energetic on the day; no crash dieting.' });
+  plan(sarah.id, 'Wedding block', 'Consistent 3x/week, push-ups from the toes', 11, wedding, 'block', ['tpl-fb-a', null, 'tpl-fb-b', null, 'tpl-fb-a', null, null]);
+  tests(sarah.id, 'pushups', [3, 7, 10, 13], 3);
 }

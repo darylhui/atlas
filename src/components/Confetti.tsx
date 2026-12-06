@@ -10,7 +10,7 @@ export function celebrate() {
   useConfetti.setState((s) => ({ n: s.n + 1 }));
 }
 
-const COLORS = ['#ff7a3d', '#ff9a68', '#ffc245', '#ff7a7a', '#ffc24d', '#5b8bd8', '#f7f5f0'];
+const COLORS = ['#f2f2eb', '#b1b9bd', '#70818b', '#989b94', '#4f6268'];
 
 export function ConfettiHost() {
   const n = useConfetti((s) => s.n);

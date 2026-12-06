@@ -10,8 +10,10 @@ import { completed, prTimeline, sessionVolume, weekStreak } from '../../lib/anal
 import { addDays, compact, dayKey, fmtDay, fmtTime, fmtWeight, relativeDay, toDisplayWeight, today, weightUnit } from '../../lib/util';
 import { Button, Card, Delta, Empty, ListItem, Progress, Ring, Section, Stat, ZonePill } from '../../components/ui';
 import { APPT_TYPE } from '../../components/appointments';
+import { PlanNow } from '../../components/plan';
+import { activePlan } from '../../lib/analytics/periodization';
 
-export default function OverviewTab({ client, onTab, onStart }: { client: Client; onTab: (t: 'training' | 'recovery' | 'goals' | 'body' | 'profile') => void; onStart: () => void }) {
+export default function OverviewTab({ client, onTab, onStart }: { client: Client; onTab: (t: 'training' | 'recovery' | 'goals' | 'body' | 'profile' | 'plan') => void; onStart: () => void }) {
   const data = useStore((s) => s.data);
   const nav = useNavigate();
   const units = data.settings.units;
@@ -36,6 +38,7 @@ export default function OverviewTab({ client, onTab, onStart }: { client: Client
   const exName = new Map(data.exercises.map((e) => [e.id, e.name]));
   const lossGoal = data.goals.find((g) => g.clientId === client.id && g.kind === 'bodyweight');
   const wantDown = lossGoal ? lossGoal.targetValue < lossGoal.startValue : undefined;
+  const plan = activePlan(data.plans, client.id, t);
 
   return (
     <div className="stack-lg">
@@ -49,6 +52,12 @@ export default function OverviewTab({ client, onTab, onStart }: { client: Client
             {client.parq?.answers.some(Boolean) && <div className="small mt-1 muted">PAR-Q has “yes” answers — check clearance.</div>}
           </div>
         </div>
+      )}
+
+      {plan && (
+        <Section title="Plan" action={<button className="section-link" onClick={() => onTab('plan')}>Timeline</button>}>
+          <PlanNow plan={plan} />
+        </Section>
       )}
 
       <div className="cols">

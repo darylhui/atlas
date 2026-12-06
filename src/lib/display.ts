@@ -7,7 +7,7 @@ import { create } from 'zustand';
  * key and attribute names in sync with it).
  */
 
-export type ThemePref = 'dark' | 'light' | 'system';
+export type ThemePref = 'dark' | 'light' | 'steel' | 'system';
 
 export interface DisplayPrefs {
   theme: ThemePref;
@@ -44,20 +44,23 @@ function load(): DisplayPrefs {
 const systemLight = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: light)').matches;
 
 export function resolvedTheme(p: DisplayPrefs): 'dark' | 'light' {
-  return p.theme === 'system' ? (systemLight() ? 'light' : 'dark') : p.theme;
+  return p.theme === 'system' ? (systemLight() ? 'light' : 'dark') : p.theme === 'steel' ? 'light' : p.theme;
 }
 
 export function applyDisplay(p: DisplayPrefs) {
   const root = document.documentElement;
   const theme = resolvedTheme(p);
   root.dataset.theme = theme;
+  root.dataset.finish = p.theme === 'steel' ? 'steel' : theme;
   root.style.setProperty('--ts', String(p.textScale));
   root.style.setProperty('--wb', p.boldText ? '150' : '0');
+  // Layouts that only reflow at big sizes key off this (CSS can't query --ts).
+  root.toggleAttribute('data-large-text', p.textScale >= 1.2);
   root.toggleAttribute('data-solid', p.reduceTransparency);
   if (p.glass) root.removeAttribute('data-glass');
   else root.setAttribute('data-glass', 'off');
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute('content', theme === 'light' ? '#dfdfdb' : '#0a0a09');
+  meta?.setAttribute('content', p.theme === 'steel' ? '#c6cbce' : theme === 'light' ? '#ece9df' : '#202222');
 }
 
 interface DisplayState extends DisplayPrefs {
